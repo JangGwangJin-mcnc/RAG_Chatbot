@@ -1,0 +1,124 @@
+/* 채팅 관련 스타일 */
+
+.chat-message-user {
+    display: flex;
+    justify-content: flex-end;
+    margin: 10px 0;
+}
+
+.chat-message-assistant {
+    display: flex;
+    justify-content: flex-start;
+    margin: 10px 0;
+}
+
+.chat-bubble-user {
+    background-color: #007AFF;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 18px;
+    max-width: 70%;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.chat-bubble-assistant {
+    background-color: #F0F0F0;
+    color: black;
+    padding: 10px 15px;
+    border-radius: 18px;
+    max-width: 70%;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.chat-timestamp {
+    font-size: 0.7em;
+    opacity: 0.7;
+    margin-top: 5px;
+}
+
+.chat-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.chat-input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.chat-send-button {
+    background-color: #007AFF;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.chat-send-button:hover {
+    background-color: #0056b3;
+}
+
+.chat-send-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* 채팅 메시지 애니메이션 */
+.chat-message-user, .chat-message-assistant {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 채팅 히스토리 스타일 */
+.chat-history {
+    margin-bottom: 1rem;
+}
+
+.chat-history-item {
+    padding: 0.5rem;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.chat-history-item:hover {
+    background-color: #f8f9fa;
+}
+
+.chat-history-item.active {
+    background-color: #e3f2fd;
+    border-left: 3px solid #007AFF;
+}

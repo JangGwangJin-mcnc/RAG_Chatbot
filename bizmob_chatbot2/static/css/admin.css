@@ -1,0 +1,239 @@
+/* 관리자 패널 스타일 */
+
+.admin-panel {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+}
+
+.admin-header {
+    background-color: #fff3e0;
+    border: 1px solid #ffcc02;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.admin-header h2 {
+    color: #e65100;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.admin-section {
+    background-color: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.admin-section h3 {
+    color: #1976d2;
+    border-bottom: 2px solid #e3f2fd;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.admin-controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+}
+
+.admin-button {
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.admin-button:hover {
+    background-color: #1565c0;
+}
+
+.admin-button.danger {
+    background-color: #d32f2f;
+}
+
+.admin-button.danger:hover {
+    background-color: #c62828;
+}
+
+.admin-button.success {
+    background-color: #388e3c;
+}
+
+.admin-button.success:hover {
+    background-color: #2e7d32;
+}
+
+.admin-button.warning {
+    background-color: #f57c00;
+}
+
+.admin-button.warning:hover {
+    background-color: #ef6c00;
+}
+
+/* 파일 관리 스타일 */
+.file-list {
+    background-color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.file-item:hover {
+    background-color: #f8f9fa;
+}
+
+.file-info {
+    flex: 1;
+}
+
+.file-name {
+    font-weight: bold;
+    color: #1976d2;
+}
+
+.file-meta {
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.file-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.file-action-btn {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
+}
+
+.file-action-btn:hover {
+    background-color: #545b62;
+}
+
+.file-action-btn.delete {
+    background-color: #dc3545;
+}
+
+.file-action-btn.delete:hover {
+    background-color: #c82333;
+}
+
+/* 시스템 상태 스타일 */
+.system-status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.status-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.status-card.online {
+    border-left: 4px solid #28a745;
+}
+
+.status-card.offline {
+    border-left: 4px solid #dc3545;
+}
+
+.status-card.warning {
+    border-left: 4px solid #ffc107;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+
+.status-indicator.online {
+    background-color: #28a745;
+}
+
+.status-indicator.offline {
+    background-color: #dc3545;
+}
+
+.status-indicator.warning {
+    background-color: #ffc107;
+}
+
+/* 로그 뷰어 스타일 */
+.log-viewer {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.log-entry {
+    margin: 0.25rem 0;
+    padding: 0.25rem 0;
+}
+
+.log-entry.error {
+    color: #ff6b6b;
+}
+
+.log-entry.warning {
+    color: #ffd93d;
+}
+
+.log-entry.info {
+    color: #6bcf7f;
+}
+
+.log-timestamp {
+    color: #888;
+    margin-right: 0.5rem;
+}
+
+.log-level {
+    font-weight: bold;
+    margin-right: 0.5rem;
+}
+
+.log-message {
+    color: #d4d4d4;
+}

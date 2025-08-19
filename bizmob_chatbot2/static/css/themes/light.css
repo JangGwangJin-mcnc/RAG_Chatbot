@@ -1,0 +1,32 @@
+/* 라이트 테마 스타일 */
+
+:root {
+    --primary-color: #1f77b4;
+    --secondary-color: #666;
+    --background-color: #ffffff;
+    --surface-color: #f8f9fa;
+    --text-color: #333333;
+    --border-color: #ddd;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --error-color: #dc3545;
+    --info-color: #17a2b8;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.main-header {
+    color: var(--primary-color);
+}
+
+.card {
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+}
+
+.sidebar-section {
+    background-color: var(--surface-color);
+}

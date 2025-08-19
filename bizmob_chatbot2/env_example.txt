@@ -1,0 +1,45 @@
+# bizMOB RAG 챗봇 환경변수 설정
+# 이 파일을 .env로 복사하고 실제 값으로 수정하세요
+
+# 환경 설정
+ENV=development
+DEBUG=True
+
+# API 키 설정
+OPENAI_API_KEY=your-openai-api-key-here
+OLLAMA_BASE_URL=http://localhost:11434
+
+# 모델 설정
+DEFAULT_LLM_MODEL=llama3.2
+DEFAULT_EMBEDDING_MODEL=jhgan/ko-sroberta-multitask
+
+# 벡터 DB 설정
+VECTOR_DB_TYPE=chroma
+CHROMA_DB_PATH=./vector_db/chroma
+FAISS_DB_PATH=./vector_db/faiss
+
+# 파일 업로드 설정
+MAX_FILE_SIZE=100
+UPLOAD_FOLDER=./uploads
+
+# 검색 설정
+DEFAULT_SEARCH_K=8
+FINAL_SEARCH_K=3
+BM25_WEIGHT=0.3
+VECTOR_WEIGHT=0.7
+
+# 청킹 설정
+CHUNK_SIZE=800
+CHUNK_OVERLAP=120
+
+# 로깅 설정
+LOG_LEVEL=INFO
+LOG_DIR=./logs
+
+# 보안 설정
+SECRET_KEY=your-secret-key-here
+SESSION_TIMEOUT=3600
+
+# 성능 설정
+MAX_CONCURRENT_REQUESTS=10
+REQUEST_TIMEOUT=30

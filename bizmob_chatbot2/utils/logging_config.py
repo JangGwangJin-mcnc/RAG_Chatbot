@@ -3,7 +3,12 @@
 """
 
 import logging
+import os
 from datetime import datetime
+
+# ChromaDB 텔레메트리 비활성화
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+os.environ["CHROMA_TELEMETRY_ENABLED"] = "False"
 
 
 def setup_logging():

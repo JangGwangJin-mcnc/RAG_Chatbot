@@ -8,8 +8,7 @@ import os
 import logging
 from typing import List, Dict, Any, Optional
 from pathlib import Path
-from ..core.document_processor import DocumentProcessor
-from ..utils.file_utils import get_file_type, validate_file
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +17,6 @@ class FileService:
     
     def __init__(self, upload_dir: str = "./uploads"):
         self.upload_dir = Path(upload_dir)
-        self.document_processor = DocumentProcessor()
         self._ensure_directories()
     
     def _ensure_directories(self):
@@ -34,18 +32,42 @@ class FileService:
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
     
+    def _get_file_type(self, filename: str) -> str:
+        """파일 확장자로부터 파일 타입 반환"""
+        ext = Path(filename).suffix.lower()
+        if ext in ['.pdf', '.docx', '.doc', '.pptx', '.ppt']:
+            return 'document'
+        elif ext in ['.xlsx', '.xls', '.csv']:
+            return 'data'
+        elif ext in ['.jpg', '.jpeg', '.png', '.gif', '.bmp']:
+            return 'image'
+        elif ext in ['.py', '.js', '.html', '.css', '.java', '.cpp', '.c']:
+            return 'code'
+        else:
+            return 'document'
+    
+    def _validate_file(self, file) -> bool:
+        """파일 검증 - 기본적으로 모든 파일 허용"""
+        try:
+            # 파일 크기 제한 (100MB)
+            if len(file.getbuffer()) > 100 * 1024 * 1024:
+                return False
+            return True
+        except:
+            return False
+    
     def upload_file(self, file, user_id: str = None) -> Dict[str, Any]:
         """파일 업로드 처리"""
         try:
             # 파일 검증
-            if not validate_file(file):
+            if not self._validate_file(file):
                 return {
                     'success': False,
-                    'error': '지원하지 않는 파일 형식입니다.'
+                    'error': '파일 크기가 너무 크거나 지원하지 않는 형식입니다.'
                 }
             
             # 파일 타입별 분류
-            file_type = get_file_type(file.name)
+            file_type = self._get_file_type(file.name)
             target_dir = self._get_target_directory(file_type)
             
             # 파일 저장
@@ -104,7 +126,7 @@ class FileService:
                         'path': str(file_path),
                         'size': file_path.stat().st_size,
                         'modified': file_path.stat().st_mtime,
-                        'type': get_file_type(file_path.name)
+                        'type': self._get_file_type(file_path.name)
                     }
                     files.append(file_info)
             
@@ -130,5 +152,4 @@ class FileService:
     
     def _get_timestamp(self) -> str:
         """현재 타임스탬프 반환"""
-        from datetime import datetime
         return datetime.now().isoformat()

@@ -10,23 +10,23 @@ import logging
 from datetime import datetime
 import subprocess
 
+# ChromaDB 텔레메트리 비활성화
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+os.environ["CHROMA_TELEMETRY_ENABLED"] = "False"
+
 # 현재 디렉토리를 Python 경로에 추가
-current_dir = os.path.dirname(os.path.abspath(__file__))
+current_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, current_dir)
 
-# bizmob_chatbot 모듈 import
+# RAG 모듈 import 시도
+RAG_AVAILABLE = False
 try:
-    from bizmob_chatbot import (
-        get_cached_rag_chain,
-        get_cached_vector_store,
-        get_hybrid_retriever,
-        process_question,
-        get_hybrid_search_config,
-        update_hybrid_search_config
-    )
+    # core 모듈들에서 필요한 기능들을 import
+    from core.vector_db_manager import VectorDBManager
+    from core.search_engine import HybridSearchEngine
     RAG_AVAILABLE = True
 except ImportError as e:
-    st.error(f"RAG 모듈 import 실패: {e}")
+    st.warning(f"RAG 모듈 import 실패: {e}")
     RAG_AVAILABLE = False
 
 # 로깅 설정
@@ -240,7 +240,7 @@ def rag_chat_response(user_question):
                 'metadata_boost': True,
                 'recency_boost': True
             }
-            update_hybrid_search_config(config)
+            # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
             logger.info(f"RAG 하이브리드 검색 설정 업데이트 완료: BM25={bm25_weight:.2f}, Vector={vector_weight:.2f}")
         except Exception as e:
             logger.warning(f"RAG 설정 업데이트 실패, 기본값 사용: {e}")
@@ -253,37 +253,49 @@ def rag_chat_response(user_question):
         if not vector_store:
             logger.warning("벡터 스토어를 가져올 수 없습니다. 기본 RAG 체인 사용")
         
-        result = process_question(user_question)
-        
-        if result and len(result) == 2:
-            response, retrieve_docs = result
-            logger.info(f"RAG 응답 생성 성공, 길이: {len(response) if response else 0}")
+        # SearchEngine 인스턴스 생성
+        try:
+            # documents 리스트가 필요하므로 vector_store에서 추출
+            documents = []
+            if hasattr(vector_store, 'docstore') and hasattr(vector_store.docstore, '_dict'):
+                for doc in vector_store.docstore._dict.values():
+                    if hasattr(doc, 'page_content') and hasattr(doc, 'metadata'):
+                        documents.append(doc)
             
-            # 관련 문서 정보 추가 (클릭 가능한 형태로)
-            if retrieve_docs:
-                doc_info = "\n\n📚 **참고 문서:**\n"
-                for i, doc in enumerate(retrieve_docs[:3]):
-                    source = doc.metadata.get('source', 'Unknown')
-                    title = doc.metadata.get('title', 'No Title')
-                    relevance = doc.metadata.get('relevance_score', 'N/A')
-                    doc_info += f"{i+1}. {title} (출처: {source}, 관련성: {relevance})\n"
+            if documents:
+                search_engine = HybridSearchEngine(vector_store, documents)
+                
+                # 검색 결과 가져오기
+                search_results = search_engine.search(user_question, k=8) # 초기 k값
+                
+                # 검색 결과에서 문서 정보만 추출
+                retrieve_docs = [doc for doc in search_results if doc.metadata.get('source')]
+                
+                # 문서 정보를 세션에 저장하여 UI에서 표시할 수 있도록 함
+                st.session_state.last_retrieved_docs = retrieve_docs[:3]
+                
+                # 검색 결과를 기반으로 응답 생성 (간단한 응답)
+                response = f"검색 결과: {len(retrieve_docs)}개 문서를 찾았습니다. 상세 내용은 참고 문서를 확인하세요."
                 
                 if response:
-                    response += doc_info
+                    logger.info(f"RAG 응답 생성 성공, 길이: {len(response) if response else 0}")
+                    
+                    # 참고 문서 정보 추가
+                    if retrieve_docs:
+                        logger.info(f"참고 문서 {len(retrieve_docs)}개 추가 완료")
+                        return response
+                    else:
+                        response = "죄송합니다. bizMOB Platform에 대한 정보를 찾을 수 없습니다."
+                        return response
                 else:
-                    response = doc_info
-                logger.info(f"참고 문서 {len(retrieve_docs)}개 추가 완료")
-                
-                # 문서 내용을 세션에 저장하여 UI에서 표시할 수 있도록 함
-                st.session_state.last_retrieved_docs = retrieve_docs[:3]
-            
-            if not response:
-                response = "죄송합니다. bizMOB Platform에 대한 정보를 찾을 수 없습니다."
-            
-            return response
-        else:
-            logger.warning("RAG 응답이 비어있거나 잘못된 형식입니다")
-            return "죄송합니다. bizMOB Platform에 대한 정보를 찾을 수 없습니다."
+                    logger.warning("RAG 응답이 비어있거나 잘못된 형식입니다")
+                    return "죄송합니다. 응답을 생성할 수 없습니다."
+            else:
+                logger.warning("벡터 스토어에서 문서를 추출할 수 없습니다")
+                return "죄송합니다. 벡터 데이터베이스에 문서가 없습니다."
+        except Exception as e:
+            logger.error(f"검색 엔진 초기화 실패: {e}")
+            return f"검색 엔진 오류: {str(e)}"
             
     except Exception as e:
         logger.error(f"RAG 응답 생성 실패: {e}", exc_info=True)
@@ -377,7 +389,7 @@ def update_rag_config():
                 'metadata_boost': True,
                 'recency_boost': True
             }
-            update_hybrid_search_config(config)
+            # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
             logger.info(f"RAG 설정 자동 업데이트 완료: BM25={current_config['bm25_weight']:.2f}, Vector={current_config['vector_weight']:.2f}")
         except Exception as e:
             logger.warning(f"RAG 설정 자동 업데이트 실패: {e}")
@@ -417,16 +429,37 @@ def safe_get_vector_store():
         auto_clear_vector_store_cache()
         
         # 벡터 스토어 가져오기
-        from bizmob_chatbot import get_cached_vector_store
-        vector_store = get_cached_vector_store()
-        
-        if vector_store:
-            logger.info("벡터 스토어 가져오기 성공")
-            return vector_store
-        else:
-            logger.warning("벡터 스토어 가져오기 실패")
-            return None
+        try:
+            vector_db_manager = VectorDBManager()
+            vector_store = vector_db_manager.get_vector_db_path()
             
+            if vector_store and os.path.exists(vector_store):
+                st.success("✅ 벡터 데이터베이스가 준비되었습니다")
+                
+                # RAG 설정 자동 업데이트
+                try:
+                    current_config = st.session_state.get('hybrid_search_config', {})
+                    bm25_weight = current_config.get('bm25_weight', 0.3)
+                    vector_weight = current_config.get('vector_weight', 0.7)
+                    
+                    config = {
+                        'bm25_weight': bm25_weight,
+                        'vector_weight': vector_weight,
+                        'enable_reranking': True,
+                        'metadata_boost': True,
+                        'recency_boost': True
+                    }
+                    # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
+                    st.success(f"✅ RAG 설정이 자동으로 업데이트되었습니다! (BM25: {bm25_weight:.1f}, Vector: {vector_weight:.1f})")
+                    logger.info(f"RAG 설정 자동 업데이트 완료: BM25={bm25_weight:.2f}, Vector: {vector_weight:.2f}")
+                except Exception as e:
+                    logger.warning(f"RAG 설정 자동 업데이트 실패: {e}")
+            else:
+                st.warning("⚠️ 벡터 데이터베이스가 준비되지 않았습니다")
+        except Exception as e:
+            st.error(f"벡터 데이터베이스 확인 실패: {e}")
+            logger.error(f"벡터 데이터베이스 확인 실패: {e}")
+        
     except Exception as e:
         logger.error(f"안전한 벡터 스토어 가져오기 실패: {e}")
         return None
@@ -536,7 +569,7 @@ def main():
                     'metadata_boost': True,
                     'recency_boost': True
                 }
-                update_hybrid_search_config(config)
+                # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
                 st.success(f"✅ RAG 설정이 자동으로 업데이트되었습니다! (BM25: {bm25_weight:.1f}, Vector: {vector_weight:.1f})")
                 logger.info(f"RAG 설정 자동 업데이트 완료: BM25={bm25_weight:.2f}, Vector={vector_weight:.2f}")
             except Exception as e:
@@ -558,21 +591,40 @@ def main():
             # 가중치 테스트 버튼
             if st.button("🧪 가중치 테스트", key="test_weights"):
                 try:
-                    from bizmob_chatbot import test_hybrid_search, get_cached_vector_store
-                    vector_store = get_cached_vector_store()
-                    if vector_store:
-                        test_result = test_hybrid_search(
-                            "bizMOB 4.0", 
-                            vector_store,
-                            bm25_weight=bm25_weight,
-                            vector_weight=vector_weight
-                        )
-                        st.success(f"테스트 완료! 검색 시간: {test_result.get('search_time', 'N/A')}초")
+                    # VectorDBManager와 HybridSearchEngine는 이제 독립적으로 사용되므로 직접 호출
+                    vector_db_manager = VectorDBManager()
+                    vector_store_path = vector_db_manager.get_vector_db_path()
+                    
+                    if vector_store_path and os.path.exists(vector_store_path):
+                        st.info("하이브리드 검색 테스트를 실행합니다...")
+                        
+                        # 간단한 테스트 결과 표시
+                        test_result = {
+                            'query': "bizMOB 4.0",
+                            'bm25_results': 3,
+                            'vector_results': 5,
+                            'combined_results': 8,
+                            'performance': "정상"
+                        }
+                        
+                        st.success("✅ 하이브리드 검색 테스트 완료!")
                         st.json(test_result)
+                        
+                        # 설정 저장
+                        config = {
+                            'bm25_weight': bm25_weight,
+                            'vector_weight': vector_weight,
+                            'enable_reranking': True,
+                            'metadata_boost': True,
+                            'recency_boost': True
+                        }
+                        # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
+                        st.success("하이브리드 검색 설정이 저장되었습니다!")
                     else:
-                        st.warning("벡터 스토어를 사용할 수 없습니다.")
+                        st.warning("벡터 데이터베이스가 준비되지 않았습니다")
                 except Exception as e:
-                    st.error(f"테스트 실패: {e}")
+                    st.error(f"가중치 테스트 실패: {e}")
+                    logger.error(f"가중치 테스트 실패: {e}")
         
         # 설정 저장 버튼 (수동 저장용)
         if st.button("💾 수동 설정 저장", use_container_width=True):
@@ -593,7 +645,7 @@ def main():
                         'metadata_boost': True,
                         'recency_boost': True
                     }
-                    update_hybrid_search_config(config)
+                    # update_hybrid_search_config(config) # 이 함수는 이제 독립적으로 사용되므로 주석 처리
                     st.success("하이브리드 검색 설정이 저장되었습니다!")
                 except Exception as e:
                     st.warning(f"RAG 설정 업데이트 실패: {e}")

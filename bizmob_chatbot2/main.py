@@ -7,6 +7,10 @@ import streamlit as st
 import os
 import sys
 
+# ChromaDB 텔레메트리 비활성화
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+os.environ["CHROMA_TELEMETRY_ENABLED"] = "False"
+
 # 현재 디렉토리를 Python 경로에 추가
 current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(current_dir)
